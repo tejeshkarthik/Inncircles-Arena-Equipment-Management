@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Management Protocol - Preview v2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#ffffff',
+                        foreground: '#0f172a',
+                        muted: '#f1f5f9',
+                        'muted-foreground': '#64748b',
+                        accent: '#2563eb',
+                        'accent-foreground': '#ffffff',
+                        border: '#e2e8f0',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 text-foreground h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col flex-shrink-0 transition-all duration-300">
+        <div class="p-6 border-b border-slate-800">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i data-lucide="box" class="text-blue-400"></i>
+                EquipManager
+            </h1>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <button onclick="switchView('dashboard')"
+                class="w-full flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg text-left transition-colors"
+                id="nav-dashboard">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                Dashboard
+            </button>
+
+            <div
+                class="pt-4 px-3 text-xs font-semibold text-slate-500 bg-slate-900 sticky top-0 uppercase tracking-wider">
+                Operations
+            </div>
+            <button onclick="switchView('requests')"
+                class="w-full flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg text-left transition-colors"
+                id="nav-requests">
+                <i data-lucide="file-text" class="w-5 h-5"></i> Requests
+            </button>
+            <button
+                class="w-full flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg text-left transition-colors">
+                <i data-lucide="arrow-up-right" class="w-5 h-5"></i> Check-Out
+            </button>
+            <button
+                class="w-full flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg text-left transition-colors">
+                <i data-lucide="arrow-down-left" class="w-5 h-5"></i> Check-In
+            </button>
+            <button
+                class="w-full flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg text-left transition-colors">
+                <i data-lucide="truck" class="w-5 h-5"></i> Third-Party
+            </button>
+            <button
+                class="w-full flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg text-left transition-colors">
+                <i data-lucide="anchor" class="w-5 h-5"></i> Hauling
+            </button>
+            <!-- Highlighted Billing Review Tab -->
+            <button onclick="switchView('billing')"
+                class="w-full flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg text-left transition-colors"
+                id="nav-billing">
+                <i data-lucide="receipt" class="w-5 h-5"></i> Billing Review
+            </button>
+
+            <div class="pt-4 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Management
+            </div>
+            <button
+                class="w-full flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg text-left transition-colors">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </button>
+        </nav>
+        <div class="p-4 border-t border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-sm font-bold">JS
+                </div>
+                <div>
+                    <p class="text-sm font-medium">John Smith</p>
+                    <p class="text-xs text-slate-400">Fleet Manager</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50">
+        <!-- Dashboard View -->
+        <div id="view-dashboard" class="view-section active flex-col h-full overflow-hidden">
+            <header class="h-16 bg-white border-b border-border flex items-center justify-between px-6 flex-shrink-0">
+                <h2 class="text-lg font-semibold text-foreground">Overview Dashboard</h2>
+                <div class="flex items-center gap-4">
+                    <button class="p-2 text-muted-foreground hover:bg-muted rounded-full relative">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-6 rounded-xl border border-border shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Fleet Utilization</p>
+                                <h3 class="text-2xl font-bold mt-2">78%</h3>
+                            </div>
+                            <div class="p-2 bg-green-100 text-green-600 rounded-lg"><i data-lucide="activity"
+                                    class="w-5 h-5"></i></div>
+                        </div>
+                        <div class="mt-4 flex items-center text-xs text-green-600"><i data-lucide="arrow-up"
+                                class="w-3 h-3 mr-1"></i><span class="font-medium">12% from last month</span></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-border shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Active Equipment</p>
+                                <h3 class="text-2xl font-bold mt-2">301</h3>
+                            </div>
+                            <div class="p-2 bg-blue-100 text-blue-600 rounded-lg"><i data-lucide="truck"
+                                    class="w-5 h-5"></i></div>
+                        </div>
+                        <div class="mt-4 text-xs text-muted-foreground"><span class="font-medium">425 Total
+                                Assets</span></div>
+                    </div>
+                    <!-- Clickable Billing Metric to Switch View -->
+                    <div class="bg-white p-6 rounded-xl border border-border shadow-sm cursor-pointer hover:border-blue-400 transition-colors"
+                        onclick="switchView('billing')">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Pending Billing</p>
+                                <h3 class="text-2xl font-bold mt-2">$60,450</h3>
+                            </div>
+                            <div class="p-2 bg-yellow-100 text-yellow-600 rounded-lg"><i data-lucide="dollar-sign"
+                                    class="w-5 h-5"></i></div>
+                        </div>
+                        <div class="mt-4 text-xs text-muted-foreground"><span class="font-medium">15 items for
+                                review</span></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-border shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Active Alerts</p>
+                                <h3 class="text-2xl font-bold mt-2">6</h3>
+                            </div>
+                            <div class="p-2 bg-red-100 text-red-600 rounded-lg"><i data-lucide="alert-triangle"
+                                    class="w-5 h-5"></i></div>
+                        </div>
+                        <div class="mt-4 text-xs text-red-600"><span class="font-medium">2 Critical Issues</span></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-xl border border-border shadow-sm">
+                        <div class="p-6 border-b border-border flex justify-between items-center">
+                            <h3 class="font-semibold text-lg">Active Fleet Overview</h3>
+                            <button class="text-sm text-blue-600 hover:underline">View All</button>
+                        </div>
+                        <div class="p-0">
+                            <table class="w-full text-sm">
+                                <thead class="bg-muted text-muted-foreground">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left font-medium">Equipment</th>
+                                        <th class="px-6 py-3 text-left font-medium">Location</th>
+                                        <th class="px-6 py-3 text-left font-medium">Status</th>
+                                        <th class="px-6 py-3 text-right font-medium">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-border">
+                                    <tr>
+                                        <td class="px-6 py-4 font-medium">EXC-001 (CAT 320)</td>
+                                        <td class="px-6 py-4 text-muted-foreground">LA-3321 Levee</td>
+                                        <td class="px-6 py-4"><span
+                                                class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">Active</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right"><button onclick="openModal('equipment-modal')"
+                                                class="text-blue-600 hover:bg-blue-50 px-3 py-1 rounded border border-blue-200">Details</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Alerts -->
+                    <div class="bg-white rounded-xl border border-border shadow-sm p-6">
+                        <h3 class="font-semibold text-lg mb-4">Active Alerts</h3>
+                        <div class="space-y-4">
+                            <div class="flex gap-3 items-start">
+                                <div class="w-2 h-2 mt-2 rounded-full bg-red-500 shrink-0"></div>
+                                <div>
+                                    <p class="text-sm font-medium">Geofence Breach</p>
+                                    <p class="text-xs text-muted-foreground">EXC-001 left designated zone LA-3321.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 items-start">
+                                <div class="w-2 h-2 mt-2 rounded-full bg-yellow-500 shrink-0"></div>
+                                <div>
+                                    <p class="text-sm font-medium">Maintenance Due</p>
+                                    <p class="text-xs text-muted-foreground">DZ-045 approaching 500hr service.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Review View -->
+        <div id="view-billing" class="view-section flex-col h-full overflow-hidden">
+            <header class="h-16 bg-white border-b border-border flex items-center justify-between px-6 flex-shrink-0">
+                <h2 class="text-lg font-semibold text-foreground">Billing Review</h2>
+                <div class="flex gap-2">
+                    <button
+                        class="px-3 py-2 border border-slate-300 rounded text-sm hover:bg-slate-50 flex items-center gap-2"><i
+                            data-lucide="download" class="w-4 h-4"></i> Export</button>
+                    <button
+                        class="px-3 py-2 bg-slate-900 text-white rounded text-sm hover:bg-slate-800 flex items-center gap-2"><i
+                            data-lucide="refresh-cw" class="w-4 h-4"></i> Sync with Vista</button>
+                </div>
+            </header>
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Tabs Header -->
+                <div class="border-b border-border mb-4">
+                    <div class="flex gap-6">
+                        <button class="py-2 border-b-2 border-primary border-blue-600 font-medium text-sm">Pending
+                            Review</button>
+                        <button
+                            class="py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-900 font-medium text-sm">Internal
+                            Billing</button>
+                        <button
+                            class="py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-900 font-medium text-sm">Customer
+                            Billing</button>
+                        <button
+                            class="py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-900 font-medium text-sm">Reconciliation</button>
+                    </div>
+                </div>
+
+                <!-- Billing Table Card -->
+                <div class="bg-white rounded-xl border border-border shadow-sm p-0 overflow-hidden">
+                    <div class="p-4 border-b border-border flex justify-between items-center bg-slate-50">
+                        <div>
+                            <h3 class="font-semibold text-lg">Period: Dec 2025</h3>
+                            <p class="text-xs text-slate-500">Review and approve equipment usage for billing</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-xs">Pending: 12</span>
+                            <div class="relative"><i data-lucide="search"
+                                    class="absolute left-2 top-2 w-3 h-3 text-slate-400"></i><input type="text"
+                                    placeholder="Search..." class="pl-7 pr-2 py-1 rounded border text-sm w-40"></div>
+                        </div>
+                    </div>
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-500 border-b">
+                            <tr>
+                                <th class="px-4 py-3 text-left">Asset</th>
+                                <th class="px-4 py-3 text-left">Project</th>
+                                <th class="px-4 py-3 text-left">Days</th>
+                                <th class="px-4 py-3 text-left">Hours</th>
+                                <th class="px-4 py-3 text-left">Rate</th>
+                                <th class="px-4 py-3 text-right">Billing</th>
+                                <th class="px-4 py-3 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border">
+                            <tr>
+                                <td class="px-4 py-3 font-medium">EXC-001</td>
+                                <td class="px-4 py-3">Metro Transit</td>
+                                <td class="px-4 py-3">15</td>
+                                <td class="px-4 py-3">145</td>
+                                <td class="px-4 py-3">Monthly</td>
+                                <td class="px-4 py-3 text-right font-mono">$11,500</td>
+                                <td class="px-4 py-3 text-center">
+                                    <button class="text-green-600 hover:bg-green-50 p-1 rounded"><i data-lucide="check"
+                                            class="w-4 h-4"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">CR-001</td>
+                                <td class="px-4 py-3">Skyscraper Dev</td>
+                                <td class="px-4 py-3">26</td>
+                                <td class="px-4 py-3 flex items-center gap-1">189 <i data-lucide="alert-circle"
+                                        class="w-3 h-3 text-orange-500"></i></td>
+                                <td class="px-4 py-3">Hourly</td>
+                                <td class="px-4 py-3 text-right font-mono">$15,325</td>
+                                <td class="px-4 py-3 text-center">
+                                    <button class="text-green-600 hover:bg-green-50 p-1 rounded"><i data-lucide="check"
+                                            class="w-4 h-4"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="p-3 bg-blue-50 text-blue-700 text-xs text-center border-t border-blue-100">
+                        * Items marked with warning have exceeded standard thresholds.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Placeholder for other views -->
+        <div id="view-requests" class="view-section flex-col h-full items-center justify-center text-slate-400">
+            <i data-lucide="file-text" class="w-16 h-16 mb-4"></i>
+            <h2 class="text-xl font-semibold">Requests View</h2>
+            <p>This is a placeholder for the Requests module view simulation.</p>
+            <button onclick="switchView('dashboard')" class="mt-4 text-blue-500 hover:underline">Return to
+                Dashboard</button>
+        </div>
+
+    </main>
+
+    <!-- Equipment Detail Modal (Same as before) -->
+    <div id="equipment-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div
+            class="bg-white w-full max-w-4xl h-[85vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div class="p-4 border-b border-border flex justify-between items-center bg-white flex-shrink-0">
+                <div>
+                    <h2 class="text-xl font-bold flex items-center gap-2">EXC-001 | CAT 320 Excavator</h2>
+                    <p class="text-sm text-muted-foreground flex items-center gap-2 mt-1"><span
+                            class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-xs">●
+                            Active</span><span>•</span><span>LA-3321 Levee Repair</span></p>
+                </div>
+                <div class="flex items-center gap-2"><button onclick="closeModal('equipment-modal')"
+                        class="p-2 hover:bg-muted rounded text-slate-500"><i data-lucide="x"
+                            class="w-5 h-5"></i></button></div>
+            </div>
+            <div class="flex-1 flex flex-col min-h-0 bg-slate-50/50">
+                <div class="px-6 border-b border-border bg-white sticky top-0">
+                    <div class="flex gap-6"><button
+                            class="py-3 px-1 border-b-2 border-blue-600 text-sm font-medium text-blue-600">Utilization</button><button
+                            class="py-3 px-1 border-b-2 border-transparent text-sm font-medium text-slate-500">Maintenance</button>
+                    </div>
+                </div>
+                <div class="p-6 overflow-y-auto">
+                    <div class="mb-6 flex justify-between items-center">
+                        <h3 class="text-lg font-semibold flex items-center gap-2"><i data-lucide="wifi"
+                                class="text-blue-500 w-5 h-5"></i> Real-Time Status</h3>
+                        <button onclick="openModal('log-hours-modal')"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">Log
+                            Hours</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-lg border">
+                            <p class="text-sm text-slate-500">Current Engine Status</p>
+                            <p class="text-lg font-bold text-green-600">Running</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg border">
+                            <p class="text-sm text-slate-500">Today's Runtime</p>
+                            <p class="text-lg font-bold">4h 32m</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Hours Modal -->
+    <div id="log-hours-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-[60]">
+        <div
+            class="bg-white w-full max-w-lg rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div class="p-4 border-b border-border flex justify-between items-center bg-white">
+                <h3 class="text-lg font-semibold">Log Equipment Hours</h3><button
+                    onclick="closeModal('log-hours-modal')" class="p-1 hover:bg-muted rounded text-slate-500"><i
+                        data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+                <div class="bg-slate-50 p-4 rounded-lg">
+                    <p class="font-semibold">EXC-001 - CAT 320 Excavator</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium mb-2">Entry Type</p>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2"><input type="radio" name="entryType" checked
+                                onclick="toggleRangeMode(false)" class="w-4 h-4 text-blue-600"><span
+                                class="text-sm">Single Day</span></label>
+                        <label class="flex items-center gap-2"><input type="radio" name="entryType"
+                                onclick="toggleRangeMode(true)" class="w-4 h-4 text-blue-600"><span class="text-sm">Date
+                                Range</span></label>
+                    </div>
+                </div>
+                <div id="single-day-form" class="space-y-4">
+                    <div><label class="text-sm font-medium block mb-1">Date *</label><input type="date"
+                            value="2025-12-16" class="w-full border rounded px-3 py-2 text-sm"></div>
+                    <div class="bg-blue-50/50 p-4 rounded-lg border border-blue-100">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div><label class="text-xs text-slate-500 block mb-1">Working</label><input type="number"
+                                    value="8.5" class="w-full border rounded px-2 py-1.5 text-sm"></div>
+                            <div><label class="text-xs text-slate-500 block mb-1">Idle</label><input type="number"
+                                    value="1.2" class="w-full border rounded px-2 py-1.5 text-sm"></div>
+                            <div><label class="text-xs text-slate-500 block mb-1">Total</label>
+                                <div class="w-full bg-slate-100 rounded px-2 py-1.5 text-sm">9.7</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="date-range-form" class="space-y-4 hidden">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="text-sm font-medium block mb-1">From</label><input type="date"
+                                value="2025-12-09" class="w-full border rounded px-3 py-2 text-sm"></div>
+                        <div><label class="text-sm font-medium block mb-1">To</label><input type="date"
+                                value="2025-12-15" class="w-full border rounded px-3 py-2 text-sm"></div>
+                    </div>
+                    <div class="border rounded-lg overflow-hidden text-sm">
+                        <table class="w-full">
+                            <thead class="bg-slate-50 text-slate-500">
+                                <tr>
+                                    <th class="py-2 px-3 text-left">Day</th>
+                                    <th class="py-2 px-3 text-left">Hrs</th>
+                                    <th class="py-2 px-3 text-left">Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y text-slate-700">
+                                <tr>
+                                    <td class="p-2 pl-3">Mon</td>
+                                    <td class="p-2">8</td>
+                                    <td class="p-2"></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 pl-3">Tue</td>
+                                    <td class="p-2">9</td>
+                                    <td class="p-2">Overtime</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div><label class="text-sm font-medium block mb-1">Notes</label><textarea
+                        class="w-full border rounded px-3 py-2 text-sm" rows="2"></textarea></div>
+            </div>
+            <div class="p-4 border-t border-border bg-slate-50 flex items-center justify-between">
+                <p class="text-sm text-slate-500">User: <span class="font-medium text-slate-900">John Smith</span></p>
+                <div class="flex gap-2"><button onclick="closeModal('log-hours-modal')"
+                        class="px-3 py-2 border rounded-lg text-sm bg-white hover:bg-slate-50">Cancel</button><button
+                        onclick="closeModal('log-hours-modal'); alert('Saved!');"
+                        class="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium">Save</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function switchView(viewId) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+                el.classList.remove('flex');
+            });
+            // Reset nav styles
+            document.querySelectorAll('nav button').forEach(el => {
+                el.classList.remove('bg-slate-800', 'text-white');
+                el.classList.add('text-slate-400');
+            });
+
+            // Show selected view
+            const selectedView = document.getElementById('view-' + viewId);
+            if (selectedView) {
+                selectedView.classList.add('active');
+                selectedView.classList.add('flex');
+            }
+
+            // Update nav style
+            const navBtn = document.getElementById('nav-' + viewId);
+            if (navBtn) {
+                navBtn.classList.remove('text-slate-400');
+                navBtn.classList.add('bg-slate-800', 'text-white');
+            } else {
+                // Default to dashboard if no specific nav button found (or keep previous)
+                document.getElementById('nav-dashboard').classList.add('bg-slate-800', 'text-white');
+            }
+            lucide.createIcons();
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+        function toggleRangeMode(isRange) {
+            if (isRange) {
+                document.getElementById('single-day-form').classList.add('hidden');
+                document.getElementById('date-range-form').classList.remove('hidden');
+            } else {
+                document.getElementById('single-day-form').classList.remove('hidden');
+                document.getElementById('date-range-form').classList.add('hidden');
+            }
+        }
+
+        // Init
+        document.getElementById('nav-dashboard').classList.add('bg-slate-800', 'text-white');
+    </script>
+</body>
+
+</html>
